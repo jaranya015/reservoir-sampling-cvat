@@ -1,0 +1,14 @@
+FROM pytorch/pytorch:2.3.1-cuda12.1-cudnn8-runtime
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y git wget libgl1-mesa-glx libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/nuclio/sam2
+RUN git clone https://github.com/facebookresearch/segment-anything-2.git .
+RUN pip install -e .
+
+# โหลด Weight โมเดล SAM 2 (ขนาด Hiera-B+)
+RUN mkdir -p checkpoints && \
+    wget https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_base_plus.pt -O checkpoints/sam2_hiera_base_plus.pt
+
+EXPOSE 8443
